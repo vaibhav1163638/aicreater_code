@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# build files
+dist/
+
+# uploads
+uploads/*
+!uploads/.gitkeep
+
+# environment variables
+.env
+
+# logs
+logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
