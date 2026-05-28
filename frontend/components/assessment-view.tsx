@@ -121,16 +121,7 @@ export function AssessmentView({ assignmentId }: { assignmentId: string }) {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-white/70">
-          <span className="inline-flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-[#7ae89d]" />
-            Socket {socketConnected ? "connected" : "connecting"}
-          </span>
-          <span>Status: {currentAssignment.status}</span>
-          <span>
-            Progress: {generationProgress || currentAssignment.progress}%
-          </span>
-        </div>
+
       </section>
 
       {isProcessing ? (
