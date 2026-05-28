@@ -10,70 +10,66 @@ VedaAI is a full-stack AI system that generates structured exam papers from teac
 
 A teacher submits assignment requirements, and the system uses an LLM to generate a properly structured question paper with sections, difficulty levels, and marks.
 
-The generation runs asynchronously so the UI never blocks.
+The generation runs asynchronously using a job queue so the UI remains non-blocking.
 
 ---
 
 ## Features
 
-- Create assignments with structured inputs
+- Create structured assignments
 - AI-generated exam papers using LLMs
-- Section-wise question grouping (A, B, etc.)
+- Section-wise grouping (A, B, etc.)
 - Difficulty tagging (Easy / Medium / Hard)
 - Marks distribution per question
-- Real-time generation status updates
-- Background processing using job queues (BullMQ)
-- File upload support (if used)
-- Clean exam-style output UI
+- Real-time generation updates via WebSockets
+- Background processing using BullMQ
+- Clean exam-style output rendering
 
 ---
 
 ## Tech Stack
 
-**Frontend**
+### Frontend
 - Next.js (App Router)
 - TypeScript
 - Zustand (state management)
-- WebSocket (live updates)
-- Modular structure (components/hooks/lib/store)
+- WebSockets (live updates)
+- Modular architecture (components/hooks/lib/store)
 
-**Backend**
+### Backend
 - Node.js + Express (TypeScript)
 - MongoDB (data storage)
-- Redis (queue + job state)
+- Redis (queue + pub/sub)
 - BullMQ (background job processing)
 
-**AI Layer**
+### AI Layer
 - OpenAI / Claude / compatible LLM API
 
 ---
 
 ## Architecture
 
-```
 Frontend (Next.js)
       ↓
-API Request (Express Backend)
+Express API (Backend)
       ↓
 BullMQ Queue (Redis)
       ↓
-Backend Worker (inside backend/src)
+Worker (backend/src/queues or workers)
       ↓
 LLM API Call
       ↓
-MongoDB (store result)
+MongoDB (store generated paper)
       ↓
-Redis (job status update)
+Redis Pub/Sub (job status updates)
       ↓
 WebSocket → Frontend UI update
-```
 
 ---
 
-## Folder Structure (matches repo)
+## Folder Structure
 
 ### Frontend
-```
 frontend/
   app/
   components/
@@ -82,108 +78,108 @@ frontend/
   store/
   types/
   utils/
-```
 
 ### Backend
-```
 backend/
   src/
     controllers/
     services/
     routes/
     queues/
-    utils/
+    workers/
     config/
+    utils/
   uploads/
   dist/
-```
 
 ---
 
 ## Setup Instructions
 
-```bash
 git clone https://github.com/vaibhav1163638/aicreater_code.git
 cd aicreater_code
-```
 
 ### Install dependencies
 
-```bash
 cd frontend && npm install
 cd ../backend && npm install
-```
 
 ---
 
-### Run locally
+## Run locally
 
 Backend:
-```bash
 cd backend
 npm run dev
-```
 
 Frontend:
-```bash
 cd frontend
 npm run dev
-```
 
 ---
 
 ## Environment Variables
 
-Backend:
-- MONGODB_URI
-- REDIS_URL
-- LLM_API_KEY
-- LLM_ENDPOINT
-- WS_URL
+### Backend
+MONGODB_URI=
+OPENROUTER_API_KEY=
+PORT=4000
+REDIS_HOST=
+REDIS_PASSWORD=
+REDIS_PORT=
+CLIENT_URL=
 
-Frontend:
-- NEXT_PUBLIC_API_URL
-- NEXT_PUBLIC_WS_URL
+Note: CLIENT_URL is used for CORS configuration.
+
+---
+
+### Frontend
+NEXT_PUBLIC_API_URL=
+NEXT_PUBLIC_SOCKET_URL=
+
+Note: Socket connection uses WebSocket protocol (ws:// or wss:// depending on environment).
 
 ---
 
 ## How it works
 
-1. User creates assignment in UI
-2. Request is sent to backend
-3. Job is queued using BullMQ
-4. Backend processes AI generation
-5. LLM returns structured JSON
+1. User creates an assignment
+2. Backend stores assignment in MongoDB
+3. BullMQ job is queued
+4. Worker processes the job asynchronously
+5. LLM generates structured exam paper
 6. Result is stored in MongoDB
-7. Redis tracks job status
-8. WebSocket sends live updates
+7. Redis tracks job state and emits updates
+8. WebSocket pushes updates to frontend
 9. UI renders final exam paper
 
 ---
 
 ## Key Design Decisions
 
-- BullMQ is used to avoid blocking API requests
-- Redis handles fast job state tracking
-- WebSockets provide real-time updates
-- Backend worker logic is kept inside API layer (simplified architecture)
-- MongoDB stores flexible exam structures
+- BullMQ ensures non-blocking API performance
+- Redis handles queue + pub/sub communication
+- WebSockets provide real-time UI updates
+- Worker-based architecture for scalable AI processing
+- MongoDB stores flexible structured exam data
 
 ---
 
 ## API Endpoints
 
-- POST `/assignment/create`
-- POST `/generate-paper/:id`
-- GET `/assignment/:id`
-- GET `/jobs/:id/status`
+Note: Actual route structure may include /api/v1 prefix depending on deployment.
+
+- POST /assignment/create → create assignment & trigger processing
+- GET /assignment/:id → fetch assignment + generated result
+- GET /jobs/:id/status → job status (if polling enabled)
+- POST /generate-paper/:id → manual trigger (if implemented)
 
 ---
 
 ## Deployment
 
 - Frontend → Vercel
-- Backend → Render / Railway
+- Backend → Render 
 - Database → MongoDB Atlas
 - Redis → Upstash
 
@@ -191,14 +187,14 @@ Frontend:
 
 ## Future Improvements
 
-- Dedicated worker service separation
-- Advanced prompt engineering system
-- PDF export improvements
-- Multi-template exam generation
-- Analytics dashboard
+- Separate worker service (true microservice architecture)
+- Advanced prompt templates system
+- PDF export for generated papers
+- Multi-template exam formats
+- Admin analytics dashboard
 
 ---
 
 ## Notes
 
-This project focuses on building a real-world AI workflow using queues and asynchronous processing instead of blocking LLM calls in the main API thread.
+This project demonstrates a real-world asynchronous AI workflow using job queues instead of blocking LLM calls in API routes. It is designed to be scalable, modular, and production-oriented.
