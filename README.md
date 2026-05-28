@@ -1,6 +1,6 @@
 # VedaAI – AI Assessment Creator
 
-Live: https://aircreater.byvaibhav.xyz
+Live: https://aicreater.byvaibhav.xyz
 
 ---
 
